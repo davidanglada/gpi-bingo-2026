@@ -10,6 +10,15 @@ Obre index.html i imprimeix cartons.pdf en A4 vertical a una cara. Retalla els 5
 * Per validar un premi, introdueix el número del cartró a «Comprova el cartró» i compara les files amb el paper.
 * Fes servir un sol navegador i una sola pestanya. El progrés es desa localment quan el navegador ho permet.
 
-## GitHub Pages
+## Instal·lació al mòbil
 
-Puja index.html i cartons.pdf a l’arrel de la branca main del repositori públic. A Settings → Pages, selecciona Deploy from a branch → main → / (root) i desa els canvis.
+Obre [Bingo GPI](https://davidanglada.github.io/gpi-bingo-2026/) amb connexió.
+
+- Android amb Chrome · Obre Opcions i prem Instal·la el bingo si hi apareix. També pots fer servir el menú ⋮ del navegador i triar Afegeix a la pantalla d’inici.
+- iPhone amb Safari · Toca Comparteix i Afegeix a la pantalla d’inici. Activa Obre com a app web si se t’ofereix.
+
+Obre l’aplicació des de la icona amb connexió i espera que digui «A punt per jugar sense connexió». Comença la partida des d’aquesta icona, ja que el navegador i l’aplicació poden tenir espais de desament separats. Evita la navegació privada i no esborris les dades del lloc.
+
+## Publicació
+
+GitHub Pages publica l’arrel de main. Incrementa la versió de la memòria cau a sw.js cada cop que canviïs els recursos locals.

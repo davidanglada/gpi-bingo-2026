@@ -1,5 +1,11 @@
 <!doctype html>
-<html lang="ca"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bingo GPI · SOPAR NADAL 2026</title>
+<html lang="ca"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="icon" href="./icon-192.png">
+<meta name="theme-color" content="#091831">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bingo GPI">
+<title>Bingo GPI · SOPAR NADAL 2026</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#091831;color:#f5f8ff;font:17px Arial,sans-serif;--lime:#caf977;--line:#364766}
 main{width:min(94%,1560px);margin:auto;min-height:100svh;display:flex;flex-direction:column;gap:2.5vh;padding:3vh 0}
@@ -25,9 +31,24 @@ section:has(#answer:not(:empty)) h1.long{font-size:clamp(22px,min(4.1vw,6.6vh),7
 .expansion{display:block;font-size:clamp(20px,min(3.4vw,5.6vh),64px);line-height:1.16;letter-spacing:normal;color:#c4dbff;margin-top:.4em;text-wrap:balance;overflow-wrap:anywhere}
 #answer .expansion{font-size:clamp(17px,min(2.4vw,3.8vh),44px);margin-top:.15em}
 section:has(#answer .expansion) h1.long{font-size:clamp(21px,min(4vw,6vh),72px)}
+#offline{font-size:13px;font-weight:600;color:#c4dbff;text-align:center}
+#offline.ready{color:var(--lime)}
+#install{width:100%;margin-bottom:6px}
+@media(max-width:600px){
+ main{padding:12px 0;gap:10px}
+ header strong{font-size:21px}header small{font-size:11px;letter-spacing:1px}
+ nav{gap:6px}button,a{min-height:44px;padding:8px 10px}
+ section{gap:10px;padding:20px 10px;min-height:34svh}
+ h1{font-size:clamp(28px,8vw,40px)}
+ h1.long,section:has(#answer:not(:empty)) h1.long{font-size:clamp(20px,5.6vw,28px)}
+ footer nav:last-child{width:100%;justify-content:center;flex-wrap:wrap}
+ #reveal{width:100%}#next{padding:10px 20px;font-size:17px}
+ dialog{padding:18px}
+}
 </style>
 <main>
 <header><strong>BINGO <b>GPI</b> <small> / SOPAR NADAL 2026</small></strong><nav><button id="one">1 · Paraules</button><button id="two">2 · Definicions</button></nav><nav><button id="full">Pantalla completa</button><button id="menu">Opcions</button></nav></header>
+<div id="offline" role="status"></div>
 <section><small id="title"></small><h1 id="clue" aria-live="polite"></h1><div><div id="answer" aria-live="polite"></div><div id="status"></div></div></section>
 <div id="progress"><div id="bar"></div></div>
 <footer><nav><button id="history">Historial</button><button id="check">Comprova el cartró</button></nav><strong id="counter"></strong><nav><button id="reveal" hidden aria-controls="answer" aria-expanded="false">Mostra la paraula</button><button id="back">← Anterior</button><button class="primary" id="next">Comença →</button></nav></footer>
@@ -121,10 +142,53 @@ $('check').onclick=()=>{
 };
 $('menu').onclick=()=>{
  modal('Opcions','<p>A la ronda de definicions, prem P per mostrar o amagar la paraula a la pantalla. Espai o → per avançar. Amb ← retires l’última extracció fins que tornis a avançar. Cada ronda conserva el seu ordre i progrés en aquest navegador si permet desar dades.</p><p>Cinc encerts en una fila fan línia. Quinze encerts fan bingo. Comprova el número del cartró abans de donar el premi.</p><nav id="tools"><a download="Cartons-GPI.pdf" href="cartons.pdf">Baixa els 100 cartrons</a><button id="reset">Reinicia la ronda '+(game.r+1)+'</button></nav>');
+ if(!standalone()){
+  const help=document.createElement('div');
+  help.innerHTML='<button id="install" class="primary" hidden>Instal·la el bingo</button><details><summary>Com instal·lar el bingo al mòbil</summary><p>iPhone o iPad · A Safari, toca Comparteix i Afegeix a la pantalla d’inici. Si apareix l’opció, activa Obre com a app web.</p><p>Android · A Chrome, obre el menú ⋮ i tria Afegeix a la pantalla d’inici i Instal·la.</p><p>Obre la icona amb internet i espera que aparegui «A punt per jugar sense connexió».</p></details>';
+  $('body').prepend(help);
+  const install=$('install');
+  install.hidden=!installPrompt;
+  install.onclick=async()=>{
+   if(!installPrompt)return;
+   const prompt=installPrompt;
+   installPrompt=null;
+   install.hidden=true;
+   await prompt.prompt();
+  };
+ }
  $('reset').onclick=()=>{if(confirm('Vols esborrar el progrés de la ronda actual i tornar-la a barrejar?')){game.rounds[game.r]=shuffle();$('panel').close();draw()}}
 };
 document.addEventListener('keydown',e=>{if($('panel').open||e.repeat||e.altKey||e.ctrlKey||e.metaKey)return;
 if(e.key.toLowerCase()==='p'&&!$('reveal').hidden){$('reveal').click();return}
 if(['ArrowRight','ArrowLeft',' '].includes(e.key)){e.preventDefault();$(e.key==='ArrowLeft'?'back':'next').click()}});
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+let installPrompt;
+window.addEventListener('beforeinstallprompt',event=>{
+ event.preventDefault();
+ installPrompt=event;
+ if($('install')) $('install').hidden=false;
+});
+window.addEventListener('appinstalled',()=>{
+ installPrompt=null;
+ if($('install')) $('install').hidden=true;
+});
+if(!document.fullscreenEnabled||standalone()) $('full').hidden=true;
+async function prepareOffline(){
+ const indicator=$('offline');
+ if(location.protocol==='file:')return;
+ indicator.textContent='Preparant el joc per jugar sense connexió…';
+ try{
+  const reg=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});
+  await navigator.serviceWorker.ready;
+  if(!navigator.serviceWorker.controller){
+   await new Promise(resolve=>navigator.serviceWorker.addEventListener('controllerchange',resolve,{once:true}));
+  }
+  indicator.className='ready';
+  indicator.textContent='✓ A punt per jugar sense connexió';
+ }catch{
+  indicator.textContent='No s’ha pogut desar el joc. Torna a obrir-lo amb internet.';
+ }
+}
 draw()
+prepareOffline()
 </script></html>
