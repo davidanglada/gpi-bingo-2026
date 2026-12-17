@@ -1,6 +1,6 @@
 // Incrementa la versió en publicar canvis als recursos locals.
 const prefix = 'gpi-bingo-2026-';
-const cacheName = prefix + 'v1';
+const cacheName = prefix + 'v2';
 const base = self.registration.scope;
 const url = file => new URL(file, base).href;
 const assets = ['index.html','cartons.pdf','manifest.webmanifest','icon-192.png',
